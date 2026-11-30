@@ -1,0 +1,344 @@
+{
+  "name": "nc-code-helper",
+  "displayName": "NC Code Helper",
+  "description": "Integrated G-code highlighting, machine reference, diagnostics, and 3D toolpath viewer for NC machining programs.",
+  "version": "1.0.0",
+  "main": "./out/extension.js",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "activationEvents": [
+    "onLanguage:gcode",
+    "onLanguage:nc",
+    "*"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/matyatyan/nc-code-helper.git"
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc --noEmit -p ./ && esbuild src/extension.ts --bundle --platform=node --target=node16 --format=cjs --external:vscode --minify --outfile=out/extension.js",
+    "watch": "esbuild src/extension.ts --bundle --platform=node --target=node16 --format=cjs --external:vscode --minify --outfile=out/extension.js --watch",
+    "licenses:dev": "license-checker --development --relativeLicensePath --customPath .license-checker-format.json --json --out licenses.json"
+  },
+  "devDependencies": {
+    "@types/node": "^18.19.130",
+    "@types/vscode": "^1.80.0",
+    "esbuild": "^0.28.2",
+    "license-checker": "^25.0.1",
+    "typescript": "^5.0.0"
+  },
+  "contributes": {
+    "viewsContainers": {
+      "panel": [
+        {
+          "id": "ncCodeHelperPanelContainer",
+          "title": "設備状態",
+          "icon": "$(list-flat)"
+        }
+      ]
+    },
+    "views": {
+      "explorer": [
+        {
+          "id": "ncCodeHelperMachinesView",
+          "name": "設備設定参照"
+        },
+        {
+          "id": "ncCodeHelperCategoryView",
+          "name": "NC カラー設定"
+        }
+      ],
+      "ncCodeHelperPanelContainer": [
+        {
+          "type": "webview",
+          "id": "ncCodeHelperMachineDetailView",
+          "name": "設備状態"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "ncCodeHelper.openStorageFolder",
+          "when": "view == ncCodeHelperMachinesView",
+          "group": "navigation"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "ncCodeHelper.alignCncCode",
+          "when": "editorTextFocus && editorHasSelection && editorLangId == gcode",
+          "group": "navigation"
+        },
+        {
+          "command": "ncCodeHelper.openViewer",
+          "when": "editorTextFocus && editorHasSelection",
+          "group": "navigation"
+        },
+        {
+          "command": "ncCodeHelper.toggleMacroAtCursor",
+          "when": "editorTextFocus && (editorLangId == gcode || editorLangId == nc)",
+          "group": "1_modification@1"
+        },
+        {
+          "command": "ncCodeHelper.expandAllMacros",
+          "when": "editorTextFocus && (editorLangId == gcode || editorLangId == nc)",
+          "group": "1_modification@2"
+        },
+        {
+          "command": "ncCodeHelper.collapseAllMacros",
+          "when": "editorTextFocus && (editorLangId == gcode || editorLangId == nc)",
+          "group": "1_modification@3"
+        },
+        {
+          "command": "ncCodeHelper.openMacroExpandedPreview",
+          "when": "editorTextFocus && (editorLangId == gcode || editorLangId == nc)",
+          "group": "1_modification@4"
+        }
+      ]
+    },
+    "languages": [
+      {
+        "id": "gcode",
+        "aliases": [
+          "G-Code",
+          "gcode",
+          "nc",
+          "NC"
+        ],
+        "extensions": [
+          ".nc",
+          ".gcode",
+          ".nd1",
+          ".ALL",
+          ".all"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "gcode",
+        "scopeName": "source.gcode",
+        "path": "./syntaxes/gcode.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "ncCodeHelper.toggleOColor",
+        "title": "NC: Oコード（プログラム番号）の切替"
+      },
+      {
+        "command": "ncCodeHelper.toggleNColor",
+        "title": "NC: Nコード（シーケンス番号）の切替"
+      },
+      {
+        "command": "ncCodeHelper.toggleGColor",
+        "title": "NC: Gコードの切替"
+      },
+      {
+        "command": "ncCodeHelper.toggleMColor",
+        "title": "NC: Mコードの切替"
+      },
+      {
+        "command": "ncCodeHelper.toggleFSColor",
+        "title": "NC: F/Sコード（送り・回転）の切替"
+      },
+      {
+        "command": "ncCodeHelper.toggleXYZColor",
+        "title": "NC: 直線軸（XYZ）の切替"
+      },
+      {
+        "command": "ncCodeHelper.toggleABCColor",
+        "title": "NC: 回転軸（ABC）の切替"
+      },
+      {
+        "command": "ncCodeHelper.toggleToolColor",
+        "title": "NC: 工具・補正（THD）の切替"
+      },
+      {
+        "command": "ncCodeHelper.toggleOthersColor",
+        "title": "NC: Pなどその他のパラメータの切替"
+      },
+      {
+        "command": "ncCodeHelper.openStorageFolder",
+        "title": "設備JSON保存フォルダを開く",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "ncCodeHelper.alignCncCode",
+        "title": "GOTO整列"
+      },
+      {
+        "command": "ncCodeHelper.openViewer",
+        "title": "NC: 3Dビュワー起動"
+      },
+      {
+        "command": "ncCodeHelper.toggleMacroAtCursor",
+        "title": "NC: カーソル位置のマクロサブプログラムを展開/閉じる"
+      },
+      {
+        "command": "ncCodeHelper.expandAllMacros",
+        "title": "NC: すべてのマクロサブプログラムを展開 (コードフォールディング)"
+      },
+      {
+        "command": "ncCodeHelper.collapseAllMacros",
+        "title": "NC: すべての展開マクロを閉じる"
+      },
+      {
+        "command": "ncCodeHelper.openMacroExpandedPreview",
+        "title": "NC: マクロ展開プレビューを表示"
+      }
+    ],
+    "configuration": {
+      "type": "object",
+      "title": "NC Code Helper",
+      "properties": {
+        "ncCodeHelper.enableOColor": {
+          "type": "boolean",
+          "default": true,
+          "description": "Oコードのハイライト表示"
+        },
+        "ncCodeHelper.colorO": {
+          "type": "string",
+          "default": "#FF1744",
+          "format": "color",
+          "description": "Oコードの表示色"
+        },
+        "ncCodeHelper.enableNColor": {
+          "type": "boolean",
+          "default": true,
+          "description": "Nコードのハイライト表示"
+        },
+        "ncCodeHelper.colorN": {
+          "type": "string",
+          "default": "#df8337",
+          "format": "color",
+          "description": "Nコードの表示色"
+        },
+        "ncCodeHelper.enableGColor": {
+          "type": "boolean",
+          "default": true,
+          "description": "Gコードのハイライト表示"
+        },
+        "ncCodeHelper.colorG": {
+          "type": "string",
+          "default": "#ffa8db",
+          "format": "color",
+          "description": "Gコードの表示色"
+        },
+        "ncCodeHelper.enableMColor": {
+          "type": "boolean",
+          "default": true,
+          "description": "Mコードのハイライト表示"
+        },
+        "ncCodeHelper.colorM": {
+          "type": "string",
+          "default": "#eaadfc",
+          "format": "color",
+          "description": "Mコードの表示色"
+        },
+        "ncCodeHelper.enableFSColor": {
+          "type": "boolean",
+          "default": true,
+          "description": "FSコードのハイライト表示"
+        },
+        "ncCodeHelper.colorFS": {
+          "type": "string",
+          "default": "#9cc4f8",
+          "format": "color",
+          "description": "FSコードの表示色"
+        },
+        "ncCodeHelper.enableXYZColor": {
+          "type": "boolean",
+          "default": true,
+          "description": "XYZ軸のハイライト表示"
+        },
+        "ncCodeHelper.colorXYZ": {
+          "type": "string",
+          "default": "#76ee86",
+          "format": "color",
+          "description": "XYZ軸の表示色"
+        },
+        "ncCodeHelper.enableABCColor": {
+          "type": "boolean",
+          "default": true,
+          "description": "ABC軸のハイライト表示"
+        },
+        "ncCodeHelper.colorABC": {
+          "type": "string",
+          "default": "#b2ff94",
+          "format": "color",
+          "description": "ABC軸の表示色"
+        },
+        "ncCodeHelper.enableToolColor": {
+          "type": "boolean",
+          "default": true,
+          "description": "工具・補正コードのハイライト表示"
+        },
+        "ncCodeHelper.colorTool": {
+          "type": "string",
+          "default": "#3112e0",
+          "format": "color",
+          "description": "工具・補正コードの表示色"
+        },
+        "ncCodeHelper.enableOthersColor": {
+          "type": "boolean",
+          "default": true,
+          "description": "その他パラメータのハイライト表示"
+        },
+        "ncCodeHelper.colorOthers": {
+          "type": "string",
+          "default": "#f1a88d",
+          "format": "color",
+          "description": "その他パラメータの表示色"
+        },
+        "ncCodeHelper.enableMacroColor": {
+          "type": "boolean",
+          "default": true,
+          "description": "マクロ制御・変数のハイライト表示"
+        },
+        "ncCodeHelper.colorMacro": {
+          "type": "string",
+          "default": "#e040fb",
+          "format": "color",
+          "description": "マクロ制御・変数の表示色"
+        },
+        "ncCodeHelper.rapidTraverseRate": {
+          "type": "number",
+          "default": 10000,
+          "minimum": 1,
+          "description": "シーケンス時間計算に使う早送り速度(mm/min)"
+        },
+        "ncCodeHelper.macroFolding.enableCodeLens": {
+          "type": "boolean",
+          "default": true,
+          "description": "G65/G66マクロ呼び出し行の上に展開/折りたたみ用CodeLensを表示する"
+        },
+        "ncCodeHelper.macroFolding.autoFoldOnExpand": {
+          "type": "boolean",
+          "default": false,
+          "description": "マクロサブプログラム展開時に自動的にコードフォールディングで折りたたむ"
+        },
+        "ncCodeHelper.macroFolding.removeOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "ファイル保存時に展開したマクロブロックを自動除去する（誤保存防止）"
+        },
+        "ncCodeHelper.macroFolding.indentSize": {
+          "type": "number",
+          "default": 2,
+          "minimum": 0,
+          "description": "展開したマクロサブプログラム行のインデント幅（半角スペース数）"
+        }
+      }
+    }
+  }
+}
+

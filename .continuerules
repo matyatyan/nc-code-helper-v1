@@ -1,0 +1,6 @@
+# プロジェクト概要
+- このプロジェクトは VS Code 拡張機能 (nc-code-helper) です。
+- Gコード解析機能: src/features/parser/
+- 3Dビューワー(Three.js): src/features/viewer/
+- 主要な設定ファイルや型定義は src/types/ に配置されています。
+- コードの解説や修正提案をする際は、この構造を前提として回答してください。
